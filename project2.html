@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>组队匹配平台 · BS架构原型</title>
+    <!-- Font Awesome 6 (免费) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4fa 0%, #e9ecf3 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        /* 浏览器模拟卡片 (B/S架构风格) */
+        .browser-window {
+            width: 100%;
+            max-width: 1300px;
+            background: #1e1e2f;  /* 深色标题栏 + 浅色内容 */
+            border-radius: 16px 16px 12px 12px;
+            box-shadow: 0 30px 60px -20px rgba(0,20,40,0.5);
+            overflow: hidden;
+            margin-bottom: 2.5rem;
+            border: 1px solid #2d2d44;
+        }
+
+        .browser-header {
+            background: #2b2b3c;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #3d3d52;
+        }
+
+        .browser-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .browser-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ff5f56;
+        }
+
+        .browser-dot:nth-child(2) {
+            background: #ffbd2e;
+        }
+
+        .browser-dot:nth-child(3) {
+            background: #27c93f;
+        }
+
+        .browser-address {
+            background: #1a1a28;
+            color: #b6b6d2;
+            padding: 8px 16px;
+            border-radius: 40px;
+            flex: 1;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #3b3b55;
+        }
+
+        .browser-address i {
+            color: #5f5f8a;
+            font-size: 0.8rem;
+        }
+
+        .browser-content {
+            background: #f8faff;
+            padding: 28px 24px;
+            min-height: 520px;
+        }
+
+        /* 页面导航标签 (模拟多页面切换) */
+        .page-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #dce3ec;
+            padding-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .page-tab {
+            padding: 8px 20px;
+            background: white;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #2c3e50;
+            cursor: default;
+            border: 1px solid #cfddee;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            transition: all 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .page-tab.active {
+            background: #1e2b47;
+            color: white;
+            border-color: #1e2b47;
+            box-shadow: 0 8px 14px -8px #1e2b4750;
+        }
+
+        .page-tab i {
+            font-size: 0.9rem;
+        }
+
+        /* 页面容器 (显示当前活跃页面) */
+        .page-container {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 15px 40px -12px rgba(13, 25, 45, 0.2);
+            padding: 28px 24px;
+            border: 1px solid #eef3f9;
+        }
+
+        /* 网格布局用于内部组件 (沿用之前手机卡片风格但改为宽屏适配) */
+        .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .three-col-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .mock-card {
+            background: #fbfdff;
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid #e9eef4;
+            box-shadow: 0 6px 12px -6px #cbd5e1;
+            transition: 0.1s;
+        }
+
+        .mock-card:hover {
+            border-color: #bdd3f0;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eef2ff;
+            color: #2e4b8b;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 30px;
+            margin-right: 6px;
+            margin-bottom: 6px;
+            white-space: nowrap;
+        }
+
+        .tag-light {
+            background: #f0f4fa;
+            color: #36517a;
+        }
+
+        .badge {
+            background: #e74646;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 40px;
+        }
+
+        .avatar-stack {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            background: #c1d0e3;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e2f4a;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .avatar.small {
+            width: 30px;
+            height: 30px;
+            font-size: 0.7rem;
+        }
+
+        .progress-bg {
+            background: #e1e8f0;
+            height: 8px;
+            border-radius: 20px;
+            width: 100%;
+        }
+
+        .progress-fill {
+            background: #336dc5;
+            height: 8px;
+            border-radius: 20px;
+            width: 60%;
+        }
+
+        .btn {
+            background: #2d4480;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: center;
+            display: inline-block;
+            box-shadow: 0 8px 16px -6px #2d448050;
+            cursor: default;
+        }
+
+        .btn-small {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            background: #edf2f9;
+            color: #1e2f4a;
+            box-shadow: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #2d4480;
+            color: #2d4480;
+            box-shadow: none;
+        }
+
+        .icon-text {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #42526b;
+            font-size: 0.85rem;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #eef3f8;
+            margin: 18px 0;
+        }
+
+        /* 项目卡片精简 */
+        .project-item {
+            background: #f9fcff;
+            border-radius: 24px;
+            padding: 18px;
+            border: 1px solid #e2ecf9;
+            margin-bottom: 12px;
+        }
+
+        /* 跳转链接模拟 (页面内锚点) */
+        .page-link {
+            color: #336dc5;
+            text-decoration: none;
+            font-weight: 500;
+            background: #e9f0fd;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            border: 1px solid #ccddf5;
+        }
+
+        .page-link:hover {
+            background: #d3e3ff;
+        }
+
+        .footer-note {
+            margin-top: 30px;
+            background: #ffffffd0;
+            backdrop-filter: blur(4px);
+            border-radius: 60px;
+            padding: 12px 28px;
+            color: #1f2b44;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+            border: 1px solid #cedcf0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 浏览器风格窗口 (BS架构模拟) -->
+<div class="browser-window">
+    <div class="browser-header">
+        <div class="browser-dots">
+            <span class="browser-dot"></span>
+            <span class="browser-dot"></span>
+            <span class="browser-dot"></span>
+        </div>
+        <div class="browser-address">
+            <i class="fas fa-lock"></i> localhost:8080/team-match
+        </div>
+        <i class="fas fa-bars" style="color:#a5a5c0;"></i>
+    </div>
+    <div class="browser-content">
+        <!-- 页面导航 (五个核心页面的标签) 纯展示，无js，用锚点配合手动点击观察不同区块 -->
+        <div class="page-tabs">
+            <span class="page-tab active"><i class="fas fa-home"></i> 首页·项目广场</span>
+            <span class="page-tab"><i class="fas fa-file-alt"></i> 项目详情</span>
+            <span class="page-tab"><i class="fas fa-plus-circle"></i> 发布项目</span>
+            <span class="page-tab"><i class="fas fa-user"></i> 个人·我的队伍</span>
+            <span class="page-tab"><i class="fas fa-crown"></i> 队长面板</span>
+        </div>
+
+        <!-- 内容区域：同时展示五个页面的核心模块，用网格区分，每个模块都标注页面名称，清晰体现BS架构多页面同时可访问 -->
+        <div class="page-container">
+            <h2 style="margin-bottom: 24px; font-weight: 600; font-size: 1.8rem; display: flex; gap: 12px; align-items: center;">
+                <i class="fas fa-people-arrows" style="color:#2d4480;"></i> 
+                组队匹配平台 · 原型聚合页 (BS架构)
+                <span style="font-size:0.9rem; background:#e9effa; padding:6px 16px; border-radius:40px; color:#2b4570;">localhost/5个核心页面</span>
+            </h2>
+
+            <!-- 第一行：首页 + 项目详情 -->
+            <div class="two-col-grid" style="margin-bottom: 30px;">
+                <!-- 首页项目广场卡片 -->
+                <div class="mock-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <span style="font-weight: 700; font-size: 1.3rem;"><i class="fas fa-home" style="margin-right: 10px; color:#2d4480;"></i>项目广场</span>
+                        <span class="page-link" href="#"><i class="fas fa-search"></i> 浏览全部</span>
+                    </div>
+                    <div style="background: #f0f5fe; border-radius: 50px; padding: 10px 18px; margin-bottom: 16px; color:#3a5775;"><i class="fas fa-search"></i> 搜索项目或技能...</div>
+                    <div style="margin-bottom: 18px;">
+                        <span class="tag" style="background:#1e2b47; color:white;">全部</span>
+                        <span class="tag tag-light">Java</span>
+                        <span class="tag tag-light">Vue</span>
+                        <span class="tag tag-light">Python</span>
+                        <span class="tag tag-light">UI</span>
+                    </div>
+                    <!-- 项目卡片 -->
+                    <div class="project-item">
+                        <div class="row"><span style="font-weight: 700;">校园助手 · 组队</span><span class="badge">3/5</span></div>
+                        <div style="font-size:0.8rem; color:#4a5f7d;">Spring Boot + Vue 实现课设...</div>
+                        <div style="margin: 8px 0;"><span class="tag">Java</span><span class="tag">Spring Boot</span><span class="tag">Redis</span></div>
+                        <div class="progress-bg"><div class="progress-fill"></div></div>
+                        <div class="icon-text" style="margin-top:8px;"><i class="far fa-calendar-alt"></i> 4.20截止</div>
+                    </div>
+                    <div class="project-item">
+                        <div class="row"><span style="font-weight: 700;">AI图像识别</span><span>2/4</span></div>
+                        <div style="font-size:0.8rem; color:#4a5f7d;">Python+模型部署...</div>
+                        <div style="margin:8px 0;"><span class="tag">Python</span><span class="tag">Pytorch</span></div>
+                        <div class="progress-bg"><div class="progress-fill" style="width:50%;"></div></div>
+                    </div>
+                    <!-- 悬浮加号 -->
+                    <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+                        <div style="background:#2d4480; border-radius:50%; width:44px; height:44px; display:flex; align-items:center; justify-content:center; color:white;"><i class="fas fa-plus"></i></div>
+                    </div>
+                </div>
+
+                <!-- 项目详情页模块 -->
+                <div class="mock-card">
+                    <span style="font-weight: 700; font-size: 1.3rem; display:block; margin-bottom:12px;"><i class="fas fa-file-alt" style="margin-right:10px; color:#2d4480;"></i>项目详情 · 校园组队平台</span>
+                    <div style="background:#bdcbe0; height:110px; border-radius:22px; display:flex; align-items:center; justify-content:center; color:#475569;">📌 项目封面图</div>
+                    <div class="row" style="margin-top:14px;">
+                        <div class="center"><div class="avatar small" style="margin-right:6px;">张</div>张队长 · <span style="color:#2d4480;">队长</span></div>
+                        <div class="icon-text"><i class="fas fa-users"></i> 3/5</div>
+                    </div>
+                    <div><span class="tag">Java</span><span class="tag">Vue</span><span class="tag">MySQL</span></div>
+                    <div style="background:#f4f9ff; border-radius:18px; padding:12px; margin:12px 0; font-size:0.9rem;">📝 需要开发组队平台，包含发布项目、申请、审批，希望有Spring Boot经验。</div>
+                    <div class="avatar-stack"><div class="avatar small">张</div><div class="avatar small">李</div><div class="avatar small">王</div><span>+2</span></div>
+                    <div class="btn" style="margin-top:16px; width:100%;">申请加入</div>
+                </div>
+            </div>
+
+            <!-- 第二行：发布项目 + 个人中心(我的队伍) + 队长面板 (三列) -->
+            <div class="three-col-grid" style="margin-bottom: 20px;">
+                <!-- 发布项目页 -->
+                <div class="mock-card">
+                    <div style="font-weight:700; font-size:1.2rem; margin-bottom:16px;"><i class="fas fa-plus-circle" style="color:#2d4480;"></i> 发布新项目</div>
+                    <div style="background:#eef4fa; border-radius:16px; padding:14px; text-align:center; margin-bottom:12px;">🖼️ 点击封面上传</div>
+                    <input type="text" placeholder="项目标题" style="width:100%; padding:12px; border-radius:20px; border:1px solid #d4e0f0; margin-bottom:12px;" value="校园组队平台">
+                    <div class="row"><span>招募人数:</span><span style="background:#eaf0f8; padding:6px 16px; border-radius:40px;">3人</span></div>
+                    <div style="margin:12px 0;">
+                        <span class="tag" style="background:#1e2b47; color:white;">Java</span><span class="tag">Vue</span><span class="tag">Python</span><span class="tag tag-light">+自定义</span>
+                    </div>
+                    <input type="text" placeholder="截止日期 2025-04-20" style="width:100%; padding:12px; border-radius:20px; border:1px solid #d4e0f0; margin-bottom:12px;">
+                    <textarea placeholder="详细描述..." rows="2" style="width:100%; padding:12px; border-radius:20px; border:1px solid #d4e0f0;"></textarea>
+                    <div style="background:#2d4480; color:white; padding:12px; border-radius:40px; text-align:center; margin-top:16px;">发 布</div>
+                </div>
+
+                <!-- 个人中心 · 我的队伍 -->
+                <div class="mock-card">
+                    <div style="font-weight:700; font-size:1.2rem; margin-bottom:8px;"><i class="fas fa-user" style="color:#2d4480;"></i> 个人中心 · 我的队伍</div>
+                    <div class="row" style="margin-bottom:12px;">
+                        <div class="center"><div class="avatar" style="width:44px; height:44px;">李</div><span style="margin-left:8px; font-weight:500;">李同学</span></div>
+                        <span><span class="tag tag-light">Java</span><span class="tag tag-light">Vue</span></span>
+                    </div>
+                    <div style="display:flex; background:#eaf0f8; border-radius:50px; padding:4px; margin-bottom:12px;">
+                        <div style="flex:1; background:white; border-radius:50px; text-align:center; padding:6px; font-weight:500;">我创建的</div>
+                        <div style="flex:1; text-align:center; padding:6px;">我加入的</div>
+                    </div>
+                    <!-- 创建队伍列表 -->
+                    <div class="project-item" style="padding:12px;">
+                        <div class="row">
+                            <span><i class="fas fa-users"></i> 校园组队平台</span>
+                            <span class="badge">3</span>
+                        </div>
+                        <div class="icon-text">队长 · 3/5</div>
+                    </div>
+                    <div class="project-item" style="padding:12px;">
+                        <div class="row">
+                            <span><i class="fas fa-users"></i> AI游戏项目</span>
+                            <span style="background:#3b82f6; color:white; padding:2px 10px; border-radius:30px; font-size:0.7rem;">1待审</span>
+                        </div>
+                        <div class="icon-text">队长 · 2/4</div>
+                    </div>
+                    <div style="font-size:0.8rem; color:#62748c; margin-top:8px;">点击卡片进入队长管理面板</div>
+                </div>
+
+                <!-- 队长管理面板 -->
+                <div class="mock-card">
+                    <div style="font-weight:700; font-size:1.2rem; margin-bottom:8px;"><i class="fas fa-crown" style="color:#d4a11e;"></i> 队长面板</div>
+                    <div class="row"><span style="font-weight:600;">校园组队平台</span><span style="background:#e0e9f2; padding:4px 12px; border-radius:30px;">🟢开放申请</span></div>
+                    <div style="margin:12px 0 6px;"><i class="fas fa-clock"></i> 待审批申请 <span class="badge" style="margin-left:6px;">2</span></div>
+                    <div style="background:#f0f5fc; border-radius:18px; padding:10px; margin-bottom:8px;">
+                        <div class="row"><span><div class="avatar small" style="display:inline-block; margin-right:6px;">赵</div> 赵同学 · “有Vue经验”</span> <span><span style="color:#2e7d32;">✓</span> <span style="color:#b33;">✗</span></span></div>
+                    </div>
+                    <div style="background:#f0f5fc; border-radius:18px; padding:10px; margin-bottom:12px;">
+                        <div class="row"><span><div class="avatar small" style="display:inline-block; margin-right:6px;">孙</div> 孙同学 · “熟悉Spring”</span> <span><span style="color:#2e7d32;">✓</span> <span style="color:#b33;">✗</span></span></div>
+                    </div>
+                    <div><span style="font-weight:500;">👥 现有成员</span></div>
+                    <div class="row" style="margin-top:6px;"><span><div class="avatar small">张</div> 张队长</span><span style="color:#f97316;">⚙️</span></div>
+                    <div class="row"><span><div class="avatar small">李</div> 李同学</span><span style="color:#5f7d9e;">移出</span></div>
+                </div>
+            </div>
+
+            <!-- 额外说明各页面间跳转链接 (模拟BS架构的多页面互联) -->
+            <div class="divider"></div>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; padding: 12px 0;">
+                <span class="page-link"><i class="fas fa-home"></i> 首页</span>
+                <span class="page-link"><i class="fas fa-file-alt"></i> 查看项目详情 (ID=1)</span>
+                <span class="page-link"><i class="fas fa-plus"></i> 发布项目</span>
+                <span class="page-link"><i class="fas fa-user"></i> 个人中心</span>
+                <span class="page-link"><i class="fas fa-crown"></i> 队长面板 (管理)</span>
+                <span class="page-link"><i class="fas fa-arrow-right"></i> 申请审批</span>
+            </div>
+            <p style="text-align:center; color:#4d627a; margin-top:22px; background:#e9f2fd; padding:10px 0; border-radius:50px;">
+                <i class="fas fa-mouse-pointer"></i> BS架构 · 所有页面模块同时展示，点击标签可查看对应模块细节 (本原型为静态聚合页)
+            </p>
+        </div> <!-- page-container -->
+    </div> <!-- browser-content -->
+</div> <!-- browser-window -->
+
+<!-- 底部说明：完全符合BS架构 (Browser/Server)，单HTML包含多个页面片段，通过浏览器访问 -->
+<div class="footer-note">
+    <i class="fas fa-check-circle" style="color:#2d4480;"></i> 
+    当前为 <strong>Browser/Server (BS) 架构</strong>原型 —— 服务器返回完整HTML，浏览器渲染五个核心页面（首页/详情/发布/个人/队长）。 每个模块均可独立抽离为Vue组件。
+    <br>
+    <span style="font-size:0.85rem; color:#3b5d8a;">🖥️ 适合嵌入大作业文档或作为UI设计基础。 样式简洁，突出布局与核心功能。</span>
+</div>
+
+<!-- 额外的样式微调 -->
+<div style="margin-top: 30px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+    <span style="background: #fff; padding: 8px 22px; border-radius: 40px; border: 1px solid #bed3f0;"><i class="fas fa-tag"></i> 技能标签系统</span>
+    <span style="background: #fff; padding: 8px 22px; border-radius: 40px; border: 1px solid #bed3f0;"><i class="fas fa-progress"></i> 进度/人数</span>
+    <span style="background: #fff; padding: 8px 22px; border-radius: 40px; border: 1px solid #bed3f0;"><i class="fas fa-user-check"></i> 队长审批流</span>
+    <span style="background: #fff; padding: 8px 22px; border-radius: 40px; border: 1px solid #bed3f0;"><i class="fas fa-layer-group"></i> 多页面BS架构</span>
+</div>
+
+</body>
+</html>
